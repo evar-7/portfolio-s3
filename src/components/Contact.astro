@@ -53,12 +53,20 @@ const WORKER_URL = import.meta.env.PUBLIC_WORKER_URL;
       e.preventDefault();
       
       const formData = new FormData(form);
-      const nombre = formData.get('nombre');
+      const name = formData.get('nombre');
       const email = formData.get('email');
-      const mensaje = formData.get('mensaje');
+      const message = formData.get('mensaje');
+      const website = formData.get('website') || '';
       
-      if (!nombre || !email || !mensaje) {
+      if (!name || !email || !message) {
         statusDiv.textContent = '✗ Por favor completa todos los campos';
+        statusDiv.className = 'form-status error';
+        return;
+      }
+      
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        statusDiv.textContent = '✗ Por favor ingresa un correo válido';
         statusDiv.className = 'form-status error';
         return;
       }
@@ -69,11 +77,15 @@ const WORKER_URL = import.meta.env.PUBLIC_WORKER_URL;
       try {
         const response = await fetch(WORKER_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 
+            'Content-Type': 'application/json',
+            'Origin': window.location.origin,
+          },
           body: JSON.stringify({
-            nombre,
+            name,
             email,
-            mensaje
+            message,
+            website
           })
         });
         
