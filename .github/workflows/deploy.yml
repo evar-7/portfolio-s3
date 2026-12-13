@@ -22,6 +22,9 @@ jobs:
         run: npm ci
 
       - name: Build project
+        env:
+          PUBLIC_WORKER_URL: ${{ secrets.PUBLIC_WORKER_URL }}
+          PUBLIC_SITE_URL: ${{ secrets.PUBLIC_SITE_URL }}
         run: npm run build
 
       - name: Verify build output
