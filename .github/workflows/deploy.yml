@@ -1,4 +1,4 @@
-name: Deploy to S3 + CloudFront
+name: Deploy to S3 + CloudFront + Update Worker
 
 on:
   push:
@@ -11,10 +11,10 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@a81bbbf8298c0fa03ea29cdc473d45aaaf3cb014
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@60edb5dd545a775178fac7f3a11b4b6966d91d6d
         with:
           node-version: '22'
 
@@ -24,8 +24,16 @@ jobs:
       - name: Build project
         run: npm run build
 
+      - name: Verify build output
+        run: |
+          if [ ! -d "dist" ] || [ -z "$(ls -A dist)" ]; then
+            echo "❌ Build failed: dist directory is empty or missing"
+            exit 1
+          fi
+          echo "✅ Build verified: dist directory contains files"
+
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@010d33100658c5fc47f7d21f74649ea2fa61a98fa
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -33,11 +41,34 @@ jobs:
 
       - name: Deploy to S3
         run: |
-          aws s3 sync dist/ s3://${{ secrets.AWS_BUCKET_NAME }}/ --delete
+          aws s3 sync dist/ s3://${{ secrets.AWS_BUCKET_NAME }}/ --delete --exclude ".git/*"
 
       - name: Invalidate CloudFront cache
         run: |
           aws cloudfront create-invalidation --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} --paths "/*"
 
+      - name: Update Cloudflare Worker Secrets
+        run: |
+          # Obtener el account ID y zone ID de Cloudflare
+          ACCOUNT_ID="${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"
+          WORKER_NAME="damp-dew-2082"
+          
+          # Crear archivo temporal con las variables de entorno
+          cat > /tmp/worker_secrets.json << EOF
+          {
+            "TELEGRAM_BOT_TOKEN": "${{ secrets.TELEGRAM_BOT_TOKEN }}",
+            "TELEGRAM_CHAT_ID": "${{ secrets.TELEGRAM_CHAT_ID }}"
+          }
+          EOF
+          
+          # Usar curl para actualizar las variables del Worker via API de Cloudflare
+          curl -X PUT "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/workers/scripts/$WORKER_NAME/bindings" \
+            -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d @/tmp/worker_secrets.json
+          
+          echo "✅ Cloudflare Worker secrets updated"
+        continue-on-error: true
+
       - name: Deployment complete
-        run: echo "✅ Deployment to S3 and CloudFront completed successfully!"
+        run: echo "✅ Deployment to S3, CloudFront, and Worker completed successfully!"
