@@ -11,10 +11,10 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@a81bbbf8298c0fa03ea29cdc473d45aaaf3cb014
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@60edb5dd545a775178fac7f3a11b4b6966d91d6d
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
 
@@ -33,7 +33,7 @@ jobs:
           echo "✅ Build verified: dist directory contains files"
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@010d33100658c5fc47f7d21f74649ea2fa61a98fa
+        uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
