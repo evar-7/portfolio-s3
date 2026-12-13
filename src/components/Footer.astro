@@ -1,0 +1,19 @@
+---
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-main">
+        <p class="footer-credit">&copy; {year} <strong>{name}</strong>. Todos los derechos reservados.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+

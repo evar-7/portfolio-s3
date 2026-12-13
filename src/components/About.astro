@@ -1,0 +1,13 @@
+---
+interface Props {
+  about: string;
+}
+
+const { about } = Astro.props;
+---
+
+<section class="section" id="sobre-mi">
+  <div class="container">
+    <div class="about-content" set:html={about} />
+  </div>
+</section>

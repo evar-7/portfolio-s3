@@ -1,0 +1,439 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import { getProjects } from "../../lib/content";
+import { marked } from "marked";
+
+export async function getStaticPaths() {
+  const projects = getProjects();
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: any;
+}
+
+const { project } = Astro.props;
+const htmlContent = await marked(project.content);
+---
+
+<MainLayout title={project.data.title} description={project.data.shortDescription}>
+  <main>
+    <section class="project-detail-hero">
+      <div class="container">
+        <a href="/#proyectos" class="back-link">← Volver a proyectos</a>
+        
+        <div class="hero-layout">
+          <div class="hero-left">
+            <h1>{project.data.title}</h1>
+            <p class="project-detail-subtitle">{project.data.shortDescription}</p>
+            
+            <div class="project-links">
+              {project.data.demo && (
+                <a href={project.data.demo} target="_blank" rel="noreferrer" class="btn btn-primary">
+                  Ver Demo
+                </a>
+              )}
+              {project.data.repo && (
+                <a href={project.data.repo} target="_blank" rel="noreferrer" class="btn btn-secondary">
+                  Ver Código
+                </a>
+              )}
+            </div>
+          </div>
+
+          <div class="hero-right">
+            {project.data.image && (
+              <figure class="project-featured-image">
+                <img 
+                  src={project.data.image} 
+                  alt={project.data.title}
+                  loading="lazy"
+                />
+              </figure>
+            )}
+            
+            <div class="project-tags">
+              {project.data.tags?.map((tag: string) => (
+                <span class="project-tag">{tag}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="project-detail-content">
+      <div class="container">
+        <div class="content-layout">
+          <div class="content-main">
+            <div class="markdown-content" set:html={htmlContent} />
+          </div>
+
+          {project.data.gallery && project.data.gallery.length > 0 && (
+            <aside class="gallery-sidebar">
+              <h3>Galería</h3>
+              <div class="gallery-grid">
+                {project.data.gallery.map((imageUrl: string, index: number) => (
+                  <a 
+                    href={imageUrl} 
+                    target="_blank" 
+                    rel="noreferrer"
+                    class="gallery-item"
+                    title={`Imagen ${index + 1}`}
+                  >
+                    <img 
+                      src={imageUrl} 
+                      alt={`${project.data.title} - Imagen ${index + 1}`}
+                      loading="lazy"
+                    />
+                  </a>
+                ))}
+              </div>
+            </aside>
+          )}
+        </div>
+      </div>
+    </section>
+  </main>
+</MainLayout>
+
+<style>
+  .back-link {
+    display: inline-block;
+    margin-bottom: 1rem;
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    font-family: ui-monospace, SFMono-Regular, "Liberation Mono", monospace;
+    transition: all 0.2s var(--ease-in-out);
+  }
+
+  .back-link:hover {
+    transform: translateX(-4px);
+  }
+
+  .project-detail-hero {
+    padding: 4rem 0 2rem;
+    background: radial-gradient(circle at 20% 0%, rgba(52, 211, 153, 0.08), transparent 50%);
+  }
+
+  .hero-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: flex-start;
+  }
+
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero-right {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .project-detail-hero h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    margin: 0 0 1rem;
+  }
+
+  .project-detail-subtitle {
+    font-size: 1.1rem;
+    color: var(--muted);
+    margin: 0 0 2rem;
+    max-width: 70ch;
+    line-height: 1.6;
+  }
+
+  .project-links {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 0.85rem 1.5rem;
+    border-radius: 0.6rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s var(--ease-out);
+    font-size: 0.95rem;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(52, 211, 153, 0.3);
+  }
+
+  .btn-secondary {
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+    background: transparent;
+  }
+
+  .btn-secondary:hover {
+    background: rgba(52, 211, 153, 0.1);
+    transform: translateY(-2px);
+  }
+
+  .project-tags {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .project-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.4rem 0.8rem;
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    border-radius: 0.35rem;
+    color: #86efac;
+    text-transform: uppercase;
+    font-family: ui-monospace, SFMono-Regular, "Liberation Mono", monospace;
+  }
+
+  .project-detail-content {
+    padding: 3rem 0;
+  }
+
+  .content-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 3rem;
+  }
+
+  .project-featured-image {
+    margin: 0;
+    border-radius: 1rem;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .project-featured-image img {
+    width: 100%;
+    height: auto;
+    display: block;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .markdown-content {
+    max-width: 70ch;
+    line-height: 1.8;
+  }
+
+  .markdown-content :global(h2) {
+    margin: 2rem 0 1rem;
+    font-size: 1.75rem;
+    color: var(--text);
+    border-bottom: 2px solid rgba(52, 211, 153, 0.2);
+    padding-bottom: 0.5rem;
+  }
+
+  .markdown-content :global(h3) {
+    margin: 1.5rem 0 0.75rem;
+    font-size: 1.25rem;
+    color: var(--text);
+  }
+
+  .markdown-content :global(p) {
+    margin: 1rem 0;
+    color: var(--muted);
+  }
+
+  .markdown-content :global(ul),
+  .markdown-content :global(ol) {
+    margin: 1rem 0;
+    padding-left: 2rem;
+    color: var(--muted);
+  }
+
+  .markdown-content :global(li) {
+    margin: 0.5rem 0;
+  }
+
+  .markdown-content :global(code) {
+    background: rgba(52, 211, 153, 0.1);
+    color: #86efac;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.3rem;
+    font-family: ui-monospace, SFMono-Regular, "Liberation Mono", monospace;
+    font-size: 0.9rem;
+  }
+
+  .markdown-content :global(pre) {
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    padding: 1rem;
+    overflow-x: auto;
+    margin: 1.5rem 0;
+  }
+
+  .markdown-content :global(pre code) {
+    background: none;
+    color: #86efac;
+    padding: 0;
+  }
+
+  .markdown-content :global(a) {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .markdown-content :global(a:hover) {
+    text-shadow: 0 0 10px rgba(52, 211, 153, 0.6);
+  }
+
+  .gallery-sidebar {
+    position: sticky;
+    top: calc(var(--header-height) + 2rem);
+    height: fit-content;
+  }
+
+  .gallery-sidebar h3 {
+    margin: 0 0 1rem;
+    font-size: 1.1rem;
+    color: var(--text);
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  .gallery-item {
+    display: block;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    transition: all 0.3s var(--ease-out);
+  }
+
+  .gallery-item:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 16px rgba(52, 211, 153, 0.2);
+  }
+
+  .gallery-item img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    display: block;
+  }
+
+  @media (max-width: 1024px) {
+    .hero-layout {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .content-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .gallery-sidebar {
+      position: static;
+    }
+
+    .gallery-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .project-detail-hero {
+      padding: 2rem 0 1rem;
+    }
+
+    .hero-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-left {
+      order: 1;
+    }
+
+    .hero-right {
+      order: 2;
+    }
+
+    .project-links {
+      width: 100%;
+    }
+
+    .btn {
+      flex: 1;
+      text-align: center;
+    }
+
+    .project-tags {
+      justify-content: flex-start;
+    }
+
+    .markdown-content :global(h2) {
+      font-size: 1.5rem;
+    }
+
+    .gallery-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .markdown-content {
+      max-width: 100%;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .back-link {
+      font-size: 0.9rem;
+    }
+
+    .project-detail-hero h1 {
+      font-size: 1.5rem;
+    }
+
+    .project-detail-subtitle {
+      font-size: 1rem;
+    }
+
+    .project-links {
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .btn {
+      width: 100%;
+    }
+
+    .gallery-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .markdown-content :global(h2) {
+      font-size: 1.25rem;
+      margin: 1.5rem 0 0.75rem;
+    }
+
+    .markdown-content :global(h3) {
+      font-size: 1.1rem;
+      margin: 1rem 0 0.5rem;
+    }
+  }
+</style>

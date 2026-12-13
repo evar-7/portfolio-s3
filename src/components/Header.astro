@@ -1,0 +1,64 @@
+---
+interface Props {
+  name: string;
+  githubUrl: string;
+  linkedinUrl: string;
+  showAbout?: boolean;
+  showProjects?: boolean;
+  showContact?: boolean;
+  showSocialLinks?: boolean;
+}
+
+const {
+  name,
+  githubUrl,
+  linkedinUrl,
+  showAbout = true,
+  showProjects = true,
+  showContact = true,
+  showSocialLinks = true,
+} = Astro.props;
+
+const navItems = [
+  showAbout ? { href: "#sobre-mi", label: "Sobre mi" } : null,
+  showProjects ? { href: "#proyectos", label: "Proyectos" } : null,
+  showContact ? { href: "#contacto", label: "Contacto" } : null,
+].filter(Boolean);
+---
+
+<header class="site-header" id="inicio">
+  <div class="container nav-wrapper">
+    <a href="#inicio" class="logo">{name}</a>
+    <nav aria-label="Navegación principal">
+      <ul class="nav-list">
+        {navItems.map((item) => (
+          <li>
+            {item.label === "Contacto" ? (
+              <button class="nav-contact-btn" id="headerContactBtn">
+                {item.label}
+              </button>
+            ) : (
+              <a href={item.href}>{item.label}</a>
+            )}
+          </li>
+        ))}
+        {showSocialLinks ? (
+          <>
+            <li><a href={githubUrl} target="_blank" rel="noreferrer">GitHub</a></li>
+            <li><a href={linkedinUrl} target="_blank" rel="noreferrer">LinkedIn</a></li>
+          </>
+        ) : null}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const headerContactBtn = document.getElementById('headerContactBtn');
+  const contactModal = document.getElementById('contactModal');
+  
+  headerContactBtn?.addEventListener('click', (e) => {
+    e.preventDefault();
+    contactModal?.showModal();
+  });
+</script>

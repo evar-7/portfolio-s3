@@ -1,0 +1,48 @@
+---
+interface Props {
+  role: string;
+  name: string;
+  shortBio: string;
+  heroTitle?: string;
+  showButton?: boolean;
+  heroImage?: string;
+}
+
+const { 
+  role, 
+  name, 
+  shortBio, 
+  heroTitle, 
+  showButton = true,
+  heroImage = "https://res.cloudinary.com/your-cloud-name/image/upload/v1/your-avatar"
+} = Astro.props;
+
+const isVideo = heroImage && /\.(mp4|webm|mov|avi|mkv)$/i.test(heroImage);
+
+---
+
+<section class="hero section">
+  <div class="container hero-content">
+    <div class="hero-left">
+      <p class="eyebrow">{role}</p>
+      <h1>{heroTitle ?? `Hola, soy ${name}`}</h1>
+      <p class="hero-copy">{shortBio}</p>
+      {showButton ? <a href="#proyectos" class="btn">Ver proyectos</a> : null}
+    </div>
+    <div class="hero-visual">
+      {isVideo ? (
+        <video 
+          src={heroImage} 
+          class="hero-image" 
+          autoplay 
+          loop 
+          muted 
+          playsinline
+        />
+      ) : (
+        <img src={heroImage} alt={name} class="hero-image" />
+      )}
+    </div>
+  </div>
+</section>
+

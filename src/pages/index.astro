@@ -1,0 +1,52 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
+import About from "../components/About.astro";
+import Projects from "../components/Projects.astro";
+import Contact from "../components/Contact.astro";
+import Footer from "../components/Footer.astro";
+import { getProjects, getSiteConfig } from "../lib/content";
+
+const projects = getProjects();
+const config = await getSiteConfig();
+---
+
+<MainLayout title={config.site.title} description={config.site.description}>
+  {config.visibility.showHeader && (
+    <Header
+      name={config.name}
+      githubUrl={config.social.github}
+      linkedinUrl={config.social.linkedin}
+      showAbout={config.visibility.showAbout}
+      showProjects={config.visibility.showProjects}
+      showContact={config.visibility.showContact}
+    />
+  )}
+  
+  <main>
+    {config.visibility.showHero && (
+      <Hero
+        role={config.role}
+        name={config.name}
+        shortBio={config.shortBio}
+        heroTitle={config.heroTitle}
+        heroImage={config.heroImage}
+      />
+    )}
+
+    {config.visibility.showAbout && <About about={config.aboutContent} />}
+
+    {config.visibility.showProjects && <Projects projects={projects} />}
+
+    {config.visibility.showContact && (
+      <Contact />
+    )}
+  </main>
+
+  {config.visibility.showFooter && (
+    <Footer
+      name={config.name}
+    />
+  )}
+</MainLayout>

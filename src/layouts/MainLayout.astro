@@ -1,0 +1,108 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  keywords?: string[];
+  canonical?: string;
+  ogImage?: string;
+}
+
+const {
+  title = "Portafolio Personal",
+  description = "Portafolio personal con proyectos y datos de contacto.",
+  keywords = [],
+  canonical,
+  ogImage,
+} = Astro.props;
+
+const siteUrl = Astro.site?.href;
+const resolvedCanonical = canonical ?? (siteUrl ? new URL(Astro.url.pathname, siteUrl).toString() : undefined);
+const resolvedOgImage = ogImage
+  ? (ogImage.startsWith("http") ? ogImage : siteUrl ? new URL(ogImage, siteUrl).toString() : ogImage)
+  : undefined;
+const keywordsContent = keywords.filter(Boolean).join(", ");
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    {keywordsContent && <meta name="keywords" content={keywordsContent} />}
+    <title>{title}</title>
+    {resolvedCanonical && <link rel="canonical" href={resolvedCanonical} />}
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {resolvedCanonical && <meta property="og:url" content={resolvedCanonical} />}
+    {resolvedOgImage && <meta property="og:image" content={resolvedOgImage} />}
+    <meta name="twitter:card" content={resolvedOgImage ? "summary_large_image" : "summary"} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {resolvedOgImage && <meta name="twitter:image" content={resolvedOgImage} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <slot />
+
+    <!-- Contact Modal Dialog -->
+    <dialog id="contactModal" class="contact-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Enviar Mensaje</h3>
+          <button id="closeContactModal" class="modal-close" aria-label="Cerrar modal">✕</button>
+        </div>
+        
+        <form class="contact-form" id="contactForm">
+          <div class="form-group">
+            <label for="nombre">Nombre</label>
+            <input type="text" id="nombre" name="nombre" required placeholder="Tu nombre">
+          </div>
+          
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required placeholder="tu@email.com">
+          </div>
+          
+          <div class="form-group">
+            <label for="mensaje">Mensaje</label>
+            <textarea id="mensaje" name="mensaje" required placeholder="Cuéntame sobre tu proyecto..."></textarea>
+          </div>
+          
+          <button type="submit" class="btn btn-primary">Enviar Mensaje</button>
+          <div id="formStatus" class="form-status"></div>
+        </form>
+      </div>
+    </dialog>
+
+    <script is:inline>
+      const root = document.documentElement;
+      root.classList.add("js-enhanced");
+
+      const sections = Array.from(document.querySelectorAll(".section"));
+      if (!sections.length) {
+        root.classList.remove("js-enhanced");
+      } else if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        sections.forEach((section) => section.classList.add("is-visible"));
+      } else {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+              }
+            });
+          },
+          { threshold: 0.3 }
+        );
+
+        sections.forEach((section) => observer.observe(section));
+      }
+    </script>
+  </body>
+</html>
