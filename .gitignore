@@ -24,6 +24,9 @@ pnpm-debug.log*
 # Dependencies
 node_modules/
 
+# Build output
+dist/
+
 # Temporary docs exclusion
 README.md
 **/README.md
