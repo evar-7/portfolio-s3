@@ -1,39 +1,74 @@
 ---
-title: Primer Proyecto
-slug: Primer-proyecto
-shortDescription: Descripción breve del proyecto en una o dos líneas
+title: Portfolio con AWS + GitHub Actions
+slug: Portfolio-AWS
+shortDescription: Portafolio personal con pipeline CI/CD automatizado en AWS y CloudFront
 order: 1
 tags:
-  - React
-  - TypeScript
-  - Tailwind
-demo: https://ejemplo.com
-repo: https://github.com/usuario/proyecto-1
-image: https://res.cloudinary.com/demo/image/upload/w_500,h_300,c_fill/project-1.jpg
+  - AWS
+  - GitHub Actions
+  - CloudFront
+  - Cloudflare Worker
+  - Astro
+  - DevOps
+demo: https://www.erickops.dev
+repo: https://github.com/evar-7/portfolio-s3
+image: https://res.cloudinary.com/om5xixmn/image/upload/v1797206481/PortfolioPortada.png
 gallery:
-  - https://res.cloudinary.com/demo/image/upload/w_800,h_600,c_fill/project-1-1.jpg
-  - https://res.cloudinary.com/demo/image/upload/w_800,h_600,c_fill/project-1-2.jpg
-  - https://res.cloudinary.com/demo/image/upload/w_800,h_600,c_fill/project-1-3.jpg
+  - https://res.cloudinary.com/om5xixmn/image/upload/v1797207331/Arch-diagram.png
+  - https://res.cloudinary.com/demo/image/upload/w_800,h_600,c_fill/portfolio-aws-2.jpg
+isCurrentPortfolio: true
 ---
 
-Descripción más detallada del proyecto:
+Portafolio personal desplegado con arquitectura serverless en AWS, automatizado con un pipeline CI/CD completo en GitHub Actions.
 
-- Qué problema resolvió
-- Tecnologías utilizadas
-- Resultados o impacto
+Se muestra uso de infraestructura en la nube (AWS) y automatización de despliegues, integra múltiples servicios para lograr un flujo de deployment completamente automatizado desde git.
 
-## Características principales
+## Arquitectura de Deployment
 
-- Característica 1
-- Característica 2
-- Característica 3
+- **S3 + CloudFront**: Hosting estático con CDN global
+- **GitHub Actions**: Pipeline CI/CD automatizado en cada push
+- **Cloudflare Worker**: Serverless edge function para manejo de formularios
+- **Cache Management**: Invalidación automática de CloudFront post-deploy
+
+## Pipeline CI/CD
+
+Flujo completo automatizado:
+
+1. **Build**: Compila proyecto Astro con variables de entorno
+2. **Validación**: Verifica integridad del output
+3. **Deploy S3**: Sincroniza archivos compilados al bucket
+4. **Cache Invalidation**: Limpia CloudFront (`/*`)
+5. **Worker Update**: Actualiza secretos de Cloudflare (Telegram)
 
 ## Stack técnico
 
-- Frontend: React con TypeScript
-- Styling: Tailwind CSS
-- Deployment: Vercel
+- **Framework**: Astro 6.3.7 (SSG)
+- **Runtime**: Node.js 22+
+- **Cloud**: AWS (S3, CloudFront)
+- **Edge**: Cloudflare Workers + KV Storage
+- **CI/CD**: GitHub Actions
+- **Secretos**: GitHub Secrets (gestión segura de credenciales)
+
+## Funcionalidades
+
+- Formulario de contacto con rate limiting (5 req/IP/hora)
+- Protección anti-bot con honeypot
+- Deduplicación de mensajes
+- Sanitización de inputs
+- Notificaciones a Telegram via Worker
+- Validación de email con regex
+
+## Configuración DevOps
+
+**Secretos AWS en GitHub:**
+- Credenciales IAM (Access Key + Secret)
+- Región y bucket S3
+- Distribution ID de CloudFront
+
+**Bindings Cloudflare:**
+- KV Storage para rate limiting
+- Variantes de entorno (Telegram credentials)
 
 ## Resultado
 
-Resultados logrados con este proyecto.
+Sitio completamente automatizado con arquitectura cloud-native. Cada push a main dispara el flujo completo: build → validación → deploy → cache invalidation en menos de 2 minutos. Se integran múltiples servicios cloud y se automatizan workflows complejos.

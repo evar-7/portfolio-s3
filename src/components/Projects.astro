@@ -46,7 +46,7 @@ const { projects } = Astro.props;
                 <a href={`/proyectos/${project.slug}`} class="card-detail-link">
                   Ver detalle
                 </a>
-                {project.data.demo ? (
+                {project.data.demo && !project.data.isCurrentPortfolio ? (
                   <a href={project.data.demo} target="_blank" rel="noreferrer">
                     Demo
                   </a>

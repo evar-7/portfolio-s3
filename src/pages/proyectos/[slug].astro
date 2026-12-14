@@ -31,7 +31,7 @@ const htmlContent = await marked(project.content);
             <p class="project-detail-subtitle">{project.data.shortDescription}</p>
             
             <div class="project-links">
-              {project.data.demo && (
+              {project.data.demo && !project.data.isCurrentPortfolio && (
                 <a href={project.data.demo} target="_blank" rel="noreferrer" class="btn btn-primary">
                   Ver Demo
                 </a>
