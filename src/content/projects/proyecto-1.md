@@ -15,7 +15,7 @@ repo: https://github.com/evar-7/portfolio-s3
 image: https://res.cloudinary.com/om5xixmn/image/upload/v1797206481/PortfolioPortada.png
 gallery:
   - https://res.cloudinary.com/om5xixmn/image/upload/v1797207331/Arch-diagram.png
-  - https://res.cloudinary.com/demo/image/upload/w_800,h_600,c_fill/portfolio-aws-2.jpg
+  - https://res.cloudinary.com/om5xixmn/video/upload/v1797218629/deploy_actions.mp4
 isCurrentPortfolio: true
 ---
 
