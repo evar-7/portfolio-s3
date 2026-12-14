@@ -13,6 +13,7 @@ export interface ProjectFrontmatter {
   repo?: string;
   image: string;
   gallery?: string[];
+  isCurrentPortfolio?: boolean;
 }
 
 export interface Project {
@@ -118,6 +119,7 @@ export function getProjects(): Project[] {
           repo: data.repo,
           image: data.image,
           gallery: data.gallery || [],
+          isCurrentPortfolio: data.isCurrentPortfolio || false,
         },
         content: content.trim(),
         htmlContent,

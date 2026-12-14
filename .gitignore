@@ -28,9 +28,10 @@ node_modules/
 dist/
 
 # Temporary docs exclusion
+docs/
 README.md
 **/README.md
-CONTENT_GUIDE.md
+docs/CONTENT_GUIDE.md
 **/CONTENT_GUIDE.md
 
 # Legacy files
