@@ -29,10 +29,6 @@ dist/
 
 # Temporary docs exclusion
 docs/
-README.md
-**/README.md
-docs/CONTENT_GUIDE.md
-**/CONTENT_GUIDE.md
 
 # Legacy files
 portfolio-s3-files.tar.gz
