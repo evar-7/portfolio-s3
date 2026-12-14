@@ -76,21 +76,35 @@ const htmlContent = await marked(project.content);
             <aside class="gallery-sidebar">
               <h3>Galería</h3>
               <div class="gallery-grid">
-                {project.data.gallery.map((imageUrl: string, index: number) => (
-                  <a 
-                    href={imageUrl} 
-                    target="_blank" 
-                    rel="noreferrer"
-                    class="gallery-item"
-                    title={`Imagen ${index + 1}`}
-                  >
-                    <img 
-                      src={imageUrl} 
-                      alt={`${project.data.title} - Imagen ${index + 1}`}
-                      loading="lazy"
-                    />
-                  </a>
-                ))}
+                {project.data.gallery.map((mediaUrl: string, index: number) => {
+                  const isVideo = /\.(mp4|webm|mov|avi)$/i.test(mediaUrl);
+                  return (
+                    <a 
+                      href={mediaUrl} 
+                      target="_blank" 
+                      rel="noreferrer"
+                      class={`gallery-item ${isVideo ? 'gallery-item--video' : ''}`}
+                      title={`${isVideo ? 'Vídeo' : 'Imagen'} ${index + 1}`}
+                    >
+                      {isVideo ? (
+                        <>
+                          <div class="video-placeholder">
+                            <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                              <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="2"/>
+                              <polygon points="19,16 19,32 32,24" fill="currentColor"/>
+                            </svg>
+                          </div>
+                        </>
+                      ) : (
+                        <img 
+                          src={mediaUrl} 
+                          alt={`${project.data.title} - Imagen ${index + 1}`}
+                          loading="lazy"
+                        />
+                      )}
+                    </a>
+                  );
+                })}
               </div>
             </aside>
           )}
