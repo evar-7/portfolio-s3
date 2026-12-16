@@ -1,135 +1,74 @@
 ---
-title: LAB SUITE MVP para Medilab ERP
-slug: userscripts-automation
-shortDescription: Suite de scripts para automatizar tareas web y mejorar experiencia de usuario en Medilab ERP
+title: Portfolio con AWS + GitHub Actions
+slug: Portfolio-AWS
+shortDescription: Portafolio personal con pipeline CI/CD automatizado en AWS y CloudFront
 order: 2
 tags:
-  - Userscripts
-  - JavaScript
-  - Automatización Web
-  - Mejora de UX
-  - Tampermonkey
-demo: https://evar-7.github.io/medilab_erp/
-repo: https://github.com/evar-7/medilab_erp
-image: https://res.cloudinary.com/om5xixmn/image/upload/v1792732715/medium_portada_1_cec2944678.png
+  - AWS
+  - GitHub Actions
+  - CloudFront
+  - Cloudflare Worker
+  - Astro
+  - DevOps
+demo: https://www.erickops.dev
+repo: https://github.com/evar-7/portfolio-s3
+image: https://res.cloudinary.com/om5xixmn/image/upload/v1797206481/PortfolioPortada.png
 gallery:
-  - https://res.cloudinary.com/om5xixmn/image/upload/v1797355038/PaginaPrincipal.png
-  - https://res.cloudinary.com/om5xixmn/image/upload/v1797355039/Cliente.png
+  - https://res.cloudinary.com/om5xixmn/image/upload/v1797207331/Arch-diagram.png
+  - https://res.cloudinary.com/om5xixmn/video/upload/v1797218629/deploy_actions.mp4
+isCurrentPortfolio: true
 ---
 
-Suite de userscripts diseñada específicamente para Medilab ERP, automatizando tareas repetitivas y mejorando significativamente la experiencia de usuario a través de optimizaciones funcionales.
+Portafolio personal desplegado con arquitectura serverless en AWS, automatizado con un pipeline CI/CD completo en GitHub Actions.
 
-Los scripts enfatizan la automatización de workflows comunes, mejora de interfaz y agilización de procesos administrativos mediante inyección dinámica en el DOM y manipulación del estado de la aplicación. La suite está en **migración progresiva a extensión para navegador MV3**. Actualmente funciona como un MVP de herramientas de automatización pueden transformar flujos administrativos repetitivos.
+Se muestra uso de infraestructura en la nube (AWS) y automatización de despliegues, integra múltiples servicios para lograr un flujo de deployment completamente automatizado desde git.
 
-## Impacto en la Eficiencia del Equipo
+## Arquitectura de Deployment
 
-Los colaboradores que utilizan estos userscripts experimentan mejoras sustanciales en su productividad diaria:
+- **S3 + CloudFront**: Hosting estático con CDN global
+- **GitHub Actions**: Pipeline CI/CD automatizado en cada push
+- **Cloudflare Worker**: Serverless edge function para manejo de formularios
+- **Cache Management**: Invalidación automática de CloudFront post-deploy
 
-**Automatización sin cambio de contexto**
-- Los scripts operan de manera transparente dentro del mismo contexto de Medilab ERP
-- No requieren salir del sistema ni cambiar de pestaña para realizar tareas frecuentes
-- Integración seamless con el flujo natural de trabajo del usuario
-- Mantienen el estado y contexto de la sesión en todo momento
+## Pipeline CI/CD
 
-**Reducción de pasos operacionales**
-- Borrado por lotes: reduce de múltiples clicks individuales a una sola acción con confirmación
-- Gestor de llamadas: organiza datos en la misma página sin exportar/importar archivos
-- Panel de botones: accesos directos que evitan navegar por menús anidados
-- Estimado: **40-60% reducción de clicks** en operaciones administrativas rutinarias
+Flujo completo automatizado:
 
-**Continuidad de Flujo**
-- Los colaboradores permanecen en la vista de trabajo sin distracciones
-- Automatización de pre-llenado y validación en tiempo real
-- Confirmaciones inteligentes que previenen errores sin interrumpir el flujo
-- El contexto visual y datos actuales siempre disponibles simultáneamente
+1. **Build**: Compila proyecto Astro con variables de entorno
+2. **Validación**: Verifica integridad del output
+3. **Deploy S3**: Sincroniza archivos compilados al bucket
+4. **Cache Invalidation**: Limpia CloudFront (`/*`)
+5. **Worker Update**: Actualiza secretos de Cloudflare (Telegram)
 
-## Funcionalidades Principales
+## Stack técnico
 
-**Borrado por Lotes**
-- Automatiza la eliminación de múltiples registros
-- Interfaz simplificada para selección en masa
-- Confirmación de acciones peligrosas
-- Uso directo en la tabla de datos sin cambiar de página
+- **Framework**: Astro 6.3.7 (SSG)
+- **Runtime**: Node.js 22+
+- **Cloud**: AWS (S3, CloudFront)
+- **Edge**: Cloudflare Workers + KV Storage
+- **CI/CD**: GitHub Actions
+- **Secretos**: GitHub Secrets (gestión segura de credenciales)
 
-**Modo Oscuro**
-- Tema oscuro aplicado dinámicamente a toda la interfaz
-- Almacenamiento de preferencias del usuario
-- Ajuste automático según configuración del sistema
-- Mejora visual y reducción de fatiga ocular en jornadas largas
+## Funcionalidades
 
-**Gestor de Registro de Llamadas**
-- Organización y filtrado de logs de llamadas
-- Búsqueda avanzada y categorización
-- Exportación de datos registrados
-- Interfaz paralela integrada que no requiere cambiar entre pestañas
-- Vista consolidada de histórico sin abandonar el contexto operacional
+- Formulario de contacto con rate limiting (5 req/IP/hora)
+- Protección anti-bot con honeypot
+- Deduplicación de mensajes
+- Sanitización de inputs
+- Notificaciones a Telegram via Worker
+- Validación de email con regex
 
-**Panel de Botones**
-- Accesos rápidos a funciones frecuentes
-- Personalización de shortcuts personalizados
-- Mejora significativa de flujo de trabajo
-- Reducción de navegación por menús profundos de Medilab
-- Disponible contextualmente según la página actual
+## Configuración DevOps
 
-## Arquitectura de Ejecución
+**Secretos AWS en GitHub:**
+- Credenciales IAM (Access Key + Secret)
+- Región y bucket S3
+- Distribution ID de CloudFront
 
-- **Inyección en DOM**: MutationObserver para detectar cambios en tiempo real
-- **Manipulación de Estado**: Interacción con elementos del DOM y atributos globales
-- **Persistencia Local**: Local Storage para preferencias y configuraciones
-- **Event Listeners**: Captura de eventos para automatización de acciones
-
-## Stack Técnico
-
-- **Lenguaje**: JavaScript ES6+
-- **Gestor de Scripts**: Tampermonkey/Greasemonkey
-- **Manipulación DOM**: Vanilla JS (selectors, insertBefore, appendChild)
-- **Persistencia**: Local Storage
-- **Plataforma Objetivo**: Medilab ERP
-
-## Mecanismos de Funcionamiento
-
-**Ejecución Automática**
-- Scripts ejecutados en contexto de ventana del navegador
-- Acceso a variables globales y objetos de la página
-- Integración transparente con Medilab ERP
-
-**Detección de Cambios**
-- MutationObserver para escuchar modificaciones del DOM
-- Reinicialización de funcionalidades al cargar nuevas vistas
-- Sincronización con navegación SPA
-
-**Almacenamiento de Preferencias**
-- Configuraciones guardadas en Local Storage
-- Restauración automática al recargar página
-- Sincronización entre pestañas del mismo origen
-
-## Implementación
-
-**Selectors Específicos**
-- Targeting de elementos únicos de Medilab ERP
-- Clases y IDs mapeados a funcionalidades
-- Validación de estructura del DOM
-
-**Manipulación Reactiva**
-- Listeners en botones y formularios
-- Inyección de CSS dinámico para modo oscuro
-- Creación de elementos interactivos personalizados
+**Bindings Cloudflare:**
+- KV Storage para rate limiting
+- Variantes de entorno (Telegram credentials)
 
 ## Resultado
 
-Suite funcional que transforma la experiencia en Medilab ERP mediante automatización inteligente. Los scripts ejecutan independientemente pero pueden trabajar juntos (ej: modo oscuro + panel de botones). Cada script es modular y se puede activar/desactivar sin afectar los demás, proporcionando flexibilidad máxima en la personalización del flujo de trabajo.
-
-## Hoja de Ruta: Migración a Extensión MV3
-
-**Estado Actual (MVP)**
-- Suite de userscripts completamente funcional en Tampermonkey
-- Validación de concepto exitosa con usuarios reales
-- Base sólida de requisitos y patrones documentados
-
-**Próxima Fase: Extensión Nativa MV3**
-- Migración a arquitectura de extensión moderna compatible con Chrome, Firefox y navegadores Chromium
-- Mejoras en seguridad y permisos granulares mediante Manifest V3
-- Interfaz de configuración dedicada (popup y opciones)
-- Mejor integración con APIs nativas del navegador
-- Distribución a través de web stores oficiales
-
+Sitio completamente automatizado con arquitectura cloud-native. Cada push a main dispara el flujo completo: build → validación → deploy → cache invalidation en menos de 2 minutos. Se integran múltiples servicios cloud y se automatizan workflows complejos.

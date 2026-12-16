@@ -1,74 +1,92 @@
 ---
-title: Portfolio con AWS + GitHub Actions
-slug: Portfolio-AWS
-shortDescription: Portafolio personal con pipeline CI/CD automatizado en AWS y CloudFront
+title: Lab-Suite-MVP - Suite de Automatización para ERP
+slug: lab-suite-mvp
+shortDescription: Suite unificada de userscripts para automatización frontend de MediLab ERP
 order: 1
 tags:
-  - AWS
-  - GitHub Actions
-  - CloudFront
-  - Cloudflare Worker
-  - Astro
-  - DevOps
-demo: https://www.erickops.dev
-repo: https://github.com/evar-7/portfolio-s3
-image: https://res.cloudinary.com/om5xixmn/image/upload/v1797206481/PortfolioPortada.png
+  - JavaScript ES6+
+  - Automatización Frontend
+  - Tampermonkey
+  - Userscripts
+  - Dark Reader
+  - jsDelivr CDN
+demo: https://evar-7.github.io/medilab_erp/?demo=1
+repo: https://github.com/evar-7/Lab-Suite-MVP
+image: https://res.cloudinary.com/om5xixmn/image/upload/v1797399387/Logo_1.png
 gallery:
-  - https://res.cloudinary.com/om5xixmn/image/upload/v1797207331/Arch-diagram.png
-  - https://res.cloudinary.com/om5xixmn/video/upload/v1797218629/deploy_actions.mp4
-isCurrentPortfolio: true
+  - https://res.cloudinary.com/om5xixmn/image/upload/v1797400458/lab_suite_panel.png
+  - https://res.cloudinary.com/om5xixmn/video/upload/v1797400682/Lab_suite_MVP_demo.mp4
 ---
 
-Portafolio personal desplegado con arquitectura serverless en AWS, automatizado con un pipeline CI/CD completo en GitHub Actions.
+Suite unificada de automatización frontend para MediLab ERP con múltiples módulos: Panel central flotante, Borrado por lotes, Comparador de paquetes, Registros de llamadas y Modo Oscuro integrado con Dark Reader.
 
-Se muestra uso de infraestructura en la nube (AWS) y automatización de despliegues, integra múltiples servicios para lograr un flujo de deployment completamente automatizado desde git.
+Funciona tanto en navegador con Tampermonkey como en modo demo web sin instalación. Distribuida via jsDelivr CDN para acceso instantáneo desde cualquier instancia de MediLab ERP.
 
-## Arquitectura de Deployment
+## Módulos Incluidos
 
-- **S3 + CloudFront**: Hosting estático con CDN global
-- **GitHub Actions**: Pipeline CI/CD automatizado en cada push
-- **Cloudflare Worker**: Serverless edge function para manejo de formularios
-- **Cache Management**: Invalidación automática de CloudFront post-deploy
+### 1. Panel Central de Botones
+- Barra flotante contextual con acceso rápido a todas las funciones
+- Menú de configuración: mostrar/ocultar botones individuales
+- Modo compacto (solo íconos) para pantallas pequeñas
+- Persistencia de preferencias en `localStorage`
 
-## Pipeline CI/CD
+### 2. Borrado por Lotes Adaptativo
+- Inyecta **checkboxes por fila** en tabla de órdenes
+- **Selector maestro** para marcar/desmarcar todas
+- Borrado simultáneo con **control de concurrencia** (máx 2 en paralelo)
+- **Prevención Anti-429**: detección automática de rate-limiting
+- **Delays adaptativos**: ajusta latencia según respuestas del servidor
+- Tolerancia a fallos: reintenta fallos individuales sin detener lote
+- Contador dinámico: actualiza líneas restantes en tiempo real
 
-Flujo completo automatizado:
+### 3. Comparador de Paquetes
+- Analiza pruebas de la orden vs catálogo demo MediLab precargado
+- Identifica paquetes incompletos, faltantes y redundantes
+- Generación de reportes comparativos
+- Sugerencias de optimización
 
-1. **Build**: Compila proyecto Astro con variables de entorno
-2. **Validación**: Verifica integridad del output
-3. **Deploy S3**: Sincroniza archivos compilados al bucket
-4. **Cache Invalidation**: Limpia CloudFront (`/*`)
-5. **Worker Update**: Actualiza secretos de Cloudflare (Telegram)
+### 4. Gestor de Llamadas
+- **CRUD completo**: Crear, Consultar, Editar, Eliminar
+- Modales flotantes sincronizadas entre `index.html` y `pages/cliente.html`
+- Campos: Fecha/Hora, Duración, Motivo, Notas, Estado
+- Validación de inputs con feedback visual
+- Persistencia en `localStorage` (`medilab_cliente_llamadas_174546`)
+- Búsqueda y filtrado por fecha/estado
 
-## Stack técnico
+### 5. Modo Oscuro (Dark Reader)
+- **Dark Reader 4.9+** integrado via CDN
+- Toggle persistente entre tema claro/oscuro
+- Sincronización entre pestañas
+- Preferencia guardada en `localStorage` (`medilab_suite_dark_mode`)
 
-- **Framework**: Astro 6.3.7 (SSG)
-- **Runtime**: Node.js 22+
-- **Cloud**: AWS (S3, CloudFront)
-- **Edge**: Cloudflare Workers + KV Storage
-- **CI/CD**: GitHub Actions
-- **Secretos**: GitHub Secrets (gestión segura de credenciales)
+## Arquitectura Técnica
 
-## Funcionalidades
+### Compatibilidad
+-  **Tampermonkey**: Instalación con 1 clic via URL
+-  **Demo Web**: Sin Tampermonkey (usando `demo-loader.js`)
+-  **Multi-URL**: Detecta automáticamente dominio y inyecta lógica
 
-- Formulario de contacto con rate limiting (5 req/IP/hora)
-- Protección anti-bot con honeypot
-- Deduplicación de mensajes
-- Sanitización de inputs
-- Notificaciones a Telegram via Worker
-- Validación de email con regex
+### Distribución CDN
+```html
+<!-- Instalación automática en medilab_erp -->
+<script src="https://cdn.jsdelivr.net/gh/evar-7/Lab-Suite-MVP@main/scripts/demo-loader.js"></script>
+```
 
-## Configuración DevOps
+## Flujo de Activación
 
-**Secretos AWS en GitHub:**
-- Credenciales IAM (Access Key + Secret)
-- Región y bucket S3
-- Distribution ID de CloudFront
+### Vía Tampermonkey (Producción)
+1. Usuario instala extensión Tampermonkey
+2. Click en enlace de instalación (URL del script)
+3. Script se ejecuta automáticamente en URLs coincidentes
+4. Panel aparece en página
 
-**Bindings Cloudflare:**
-- KV Storage para rate limiting
-- Variantes de entorno (Telegram credentials)
+### Vía Demo Loader (Sandbox)
+1. `demo-loader.js` se carga al abrir medilab_erp
+2. Detecta parámetro `?demo=1` o lectura de localStorage
+3. Inyecta `medilab-suite.user.js` desde jsDelivr CDN
+4. Script se ejecuta con mismas funciones que Tampermonkey
 
 ## Resultado
 
-Sitio completamente automatizado con arquitectura cloud-native. Cada push a main dispara el flujo completo: build → validación → deploy → cache invalidation en menos de 2 minutos. Se integran múltiples servicios cloud y se automatizan workflows complejos.
+Suite modular y profesional que extiende automáticamente la funcionalidad de MediLab ERP. Funciona sin modificación de código original, es portable (funciona en cualquier instancia de MediLab) y fácil de instalar. Distribución via jsDelivr + Tampermonkey permite actualización automática y acceso instantáneo a nuevas versiones.
+
