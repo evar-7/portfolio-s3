@@ -12,7 +12,7 @@ tags:
   - jsDelivr CDN
 demo: https://evar-7.github.io/medilab_erp/?demo=1
 repo: https://github.com/evar-7/Lab-Suite-MVP
-image: https://res.cloudinary.com/om5xixmn/image/upload/v1797399387/Logo_1.png
+image: https://res.cloudinary.com/om5xixmn/image/upload/v1797907009/Portada_Lab_Suite.png
 gallery:
   - https://res.cloudinary.com/om5xixmn/image/upload/v1797400458/lab_suite_panel.png
   - https://res.cloudinary.com/om5xixmn/video/upload/v1797400682/Lab_suite_MVP_demo.mp4
